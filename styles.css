@@ -430,6 +430,16 @@ img { display: block; max-width: 100%; }
 .tweet-body p { margin: 0 0 12px; }
 .tweet-body p:last-child { margin-bottom: 0; }
 .tweet-reply { font-size: 14px; color: #556; }
+.tweet-quote {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #d9d5cc;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.tweet-quote strong { font-size: 14px; }
+.tweet-quote span { font-size: 14px; color: #556; }
+.tweet-quote p { margin: 6px 0 0; }
 .tweet-date {
   display: block;
   margin-top: 14px;
