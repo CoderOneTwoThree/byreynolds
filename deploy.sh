@@ -1,23 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Sync the public site to the server. The byreynolds.uk route and its origin
+# certificate live permanently in the server's Caddyfile (since 26 October
+# 2026), so no Caddy changes are needed on deploy.
+
 PROJECT_ROOT="$(cd -- "$(dirname -- "$0")" && pwd)"
 REMOTE="new-workout-tracker-prod"
 TARGET="/opt/Byreynolds"
-OPS_TARGET="/opt/Byreynolds-deploy"
 
-# Sync only the public site into the document root.
 rsync -a \
   --exclude='.git/' \
   --exclude='.DS_Store' \
-  --exclude='ops/' \
   --exclude='README.md' \
   --exclude='deploy.sh' \
   "$PROJECT_ROOT/" "$REMOTE:$TARGET/"
-
-# Keep deployment helpers outside the public document root.
-ssh "$REMOTE" "mkdir -p '$OPS_TARGET'"
-rsync -a "$PROJECT_ROOT/ops/caddy-live-config.py" "$REMOTE:$OPS_TARGET/caddy-live-config.py"
-ssh "$REMOTE" "python3 '$OPS_TARGET/caddy-live-config.py'"
 
 echo "Deployed landing page to https://byreynolds.uk/"
