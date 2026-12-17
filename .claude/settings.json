@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(*git push*main*)",
+      "Bash(*gh pr merge*)",
+      "Bash(*gh workflow run*)",
+      "Bash(*gh run rerun*)",
+      "Bash(*gh api*dispatches*)",
+      "Bash(*deploy.sh*)",
+      "mcp__github__merge_pull_request",
+      "mcp__github__push_files",
+      "mcp__github__create_or_update_file",
+      "mcp__github__delete_file",
+      "mcp__github__run_workflow",
+      "mcp__github__rerun_workflow_run",
+      "mcp__github__rerun_failed_jobs"
+    ]
+  }
+}
