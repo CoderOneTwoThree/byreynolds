@@ -21,9 +21,15 @@ Then open <http://localhost:4173>.
 
 ## Deployment
 
-The page is served from the existing Hetzner host by Caddy. `deploy.sh` syncs the public files to `/opt/Byreynolds` and applies the matching live Caddy route. It does not alter the portfolio or workout-tracker services.
+The page is served from the existing Hetzner host by Caddy. The byreynolds.uk
+route and its Cloudflare origin certificate are permanent entries in the
+server's Caddyfile. Merge to `main`, then:
 
 ```sh
 ./deploy.sh
 ```
 
+or press "Run workflow" on the Actions tab's deploy. The deploy runs on GitHub
+and waits for the owner's approval; the server then copies `main` into
+`/opt/Byreynolds` and touches nothing else. Everything in this public
+repository except `README.md`, `deploy.sh`, `scripts/` and `.github/` is served.
