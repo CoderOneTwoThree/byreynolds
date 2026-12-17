@@ -23,10 +23,13 @@ Then open <http://localhost:4173>.
 
 The page is served from the existing Hetzner host by Caddy. The byreynolds.uk
 route and its Cloudflare origin certificate are permanent entries in the
-server's Caddyfile, so deploying is only a file sync:
+server's Caddyfile. Merge to `main`, then:
 
 ```sh
 ./deploy.sh
 ```
 
-It syncs the public files to `/opt/Byreynolds` and touches nothing else.
+or press "Run workflow" on the Actions tab's deploy. The deploy runs on GitHub
+and waits for the owner's approval; the server then copies `main` into
+`/opt/Byreynolds` and touches nothing else. Everything in this public
+repository except `README.md`, `deploy.sh`, `scripts/` and `.github/` is served.

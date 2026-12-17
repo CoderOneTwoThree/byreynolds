@@ -1,0 +1,50 @@
+# Deploys GitHub main to https://byreynolds.uk. Started by hand only:
+# ./deploy.sh, or "Run workflow" on the Actions tab (works on a phone).
+#
+# The key in DEPLOY_SSH_KEY can do one thing on the server: ask its deploy gate
+# to deploy (or redeploy) main. It cannot open a shell or choose what is
+# deployed. See deploy.sh.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      redeploy:
+        description: Copy the site again even if the server is already on main
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # The secrets live in this environment, which only main may use and which
+    # waits for the owner's approval.
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Deploy main
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          ACTION: ${{ format('{0}', inputs.redeploy) == 'true' && 'redeploy' || 'deploy' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "deploy@$HOST" "$ACTION"
+      - uses: actions/checkout@v4
+      - name: Check the live page is this commit's
+        run: |
+          curl -fsS -H 'Cache-Control: no-cache' https://byreynolds.uk/ -o live.html
+          cmp -s live.html index.html || { echo "https://byreynolds.uk/ does not match index.html at this commit." >&2; exit 1; }
+          echo "https://byreynolds.uk/ serves this commit's index.html."
